@@ -55,14 +55,11 @@ const Pagination: React.FC<PaginationProps> = ({
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mt-6">
       <div className="flex items-center justify-between">
-        {/* Info */}
         <div className="text-sm text-gray-600">
           Showing {startItem} to {endItem} of {totalItems} results
         </div>
 
-        {/* Pagination Controls */}
         <div className="flex items-center gap-2">
-          {/* Previous Button */}
           <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
@@ -76,7 +73,6 @@ const Pagination: React.FC<PaginationProps> = ({
             Previous
           </button>
 
-          {/* Page Numbers */}
           <div className="flex gap-1">
             {getPageNumbers().map((page, index) => (
               <button
@@ -96,7 +92,6 @@ const Pagination: React.FC<PaginationProps> = ({
             ))}
           </div>
 
-          {/* Next Button */}
           <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}

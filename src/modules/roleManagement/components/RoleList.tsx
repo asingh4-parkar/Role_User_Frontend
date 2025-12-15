@@ -1,8 +1,15 @@
 import React from 'react';
 import RoleCard from './RoleCard';
 
+interface Role {
+  _id: string;
+  name: string;
+  description?: string;
+  permissions: number[];
+}
+
 interface RoleListProps {
-  roles: { _id: string; name: string; description: string; permissions: number[] }[];
+  roles: Role[]; // Changed from inline interface to use Role interface
   selectedRoleIds: string[];
   onEdit: (roleId: string) => void;
   onDelete: (roleId: string) => void;
@@ -33,7 +40,6 @@ const RoleList: React.FC<RoleListProps> = ({
                 checked={allSelected}
                 onChange={onSelectAll}
                 className="w-4 h-4 cursor-pointer accent-blue-600"
-                title={allSelected ? "Deselect all" : "Select all"}
               />
             </th>
             <th className="px-6 py-3">Role</th>

@@ -1,33 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { getRoles, createRole, updateRole, deleteRole } from './../services/api';
-import RoleModal from './../components/role_management/RoleModal';
-import RoleInfoModal from './../components/role_management/RoleInfoModal';
-import RoleList from './../components/role_management/RoleList';
-import SearchFilterBar from './../components/role_management/SearchFilterBar';
-import Pagination from './../components/role_management/Pagination';
-import { permissionsMap } from './../utils/permissions';
-import DeleteConfirmationModal from '../components/role_management/DeleteConfirmationModal';
+import { useRoleManagement } from '../hooks/useRoleManagement';
+import { roleApi } from '../services/roleApi';
+import RoleModal from '../components/RoleModal';
+import RoleInfoModal from '../components/RoleInfoModal';
+import RoleList from '../components/RoleList';
+import SearchFilterBar from '../components/SearchFilterBar';
+import Pagination from '../../../shared/components/Pagination';
+import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
+import { permissionsMap } from '../../../shared/utils/permissions';
+import { useDebounce } from '../../../shared/services/useDebounce';
 import { FaTrash } from 'react-icons/fa';
-import { useDebounce } from '../services/useDebounce';
+import { toast } from 'react-toastify';
 
 const RoleManagementPage: React.FC = () => {
-  // Role data
-  const [roles, setRoles] = useState<any[]>([]);
-  const [pagination, setPagination] = useState({
-    currentPage: 1,
-    totalPages: 1,
-    totalItems: 0,
-    itemsPerPage: 10,
-    hasNextPage: false,
-    hasPrevPage: false
-  });
-
-  // Modal states
+  const { roles, pagination, loading, fetchRoles, setRoles } = useRoleManagement();
+  
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
 
-  // Form states
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [selectedPermissions, setSelectedPermissions] = useState<number[]>([]);
@@ -35,59 +26,27 @@ const RoleManagementPage: React.FC = () => {
   const [editRoleId, setEditRoleId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Delete states
   const [roleToDelete, setRoleToDelete] = useState<string[]>([]);
   const [roleNamesToDelete, setRoleNamesToDelete] = useState<string[]>([]);
-
-  // Info modal state
   const [selectedRoleForInfo, setSelectedRoleForInfo] = useState<any>(null);
-
-  // Checkbox selection
   const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
 
-  // Search and pagination states
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [limit] = useState(10);
-  const [loading, setLoading] = useState(false);
 
-  // Debounce search term
   const debouncedSearch = useDebounce(searchTerm, 500);
 
-  // Fetch roles when debounced search or page changes
+  // FIX: Separate effect for search changes
   useEffect(() => {
-    fetchRoles();
-  }, [debouncedSearch, currentPage]);
+    setCurrentPage(1); // Reset to page 1 when search changes
+  }, [debouncedSearch]);
 
-  // Reset to page 1 when search changes
+  // FIX: Fetch when any dependency changes
   useEffect(() => {
-    if (currentPage !== 1) {
-      setCurrentPage(1);
-    }
-  }, [searchTerm]);
+    fetchRoles(debouncedSearch, currentPage, limit);
+  }, [debouncedSearch, currentPage, limit, fetchRoles]);
 
-  // API Calls
-  const fetchRoles = async () => {
-    setLoading(true);
-    const { data, error } = await getRoles({
-      search: debouncedSearch,
-      page: currentPage,
-      limit: limit,
-      sortBy: 'createdAt',
-      sortOrder: 'desc'
-    });
-
-    if (data) {
-      setRoles(data.data || []);
-      setPagination(data.pagination);
-    } else {
-      console.error(error);
-    }
-    setLoading(false);
-    setSelectedRoleIds([]);
-  };
-
-  // Form Handlers
   const resetFormState = () => {
     setName('');
     setDescription('');
@@ -103,20 +62,19 @@ const RoleManagementPage: React.FC = () => {
       return;
     }
 
-    const permissionsToSave = selectedPermissions.filter(p => p !== permissionsMap.all);
-
     const { error } = isEditMode && editRoleId
-      ? await updateRole(editRoleId, name, description, permissionsToSave)
-      : await createRole(name, description, permissionsToSave);
+      ? await roleApi.updateRole(editRoleId, name, description, selectedPermissions)
+      : await roleApi.createRole(name, description, selectedPermissions);
 
     if (error) {
       setErrorMessage(error);
       return;
     }
 
+    toast.success(isEditMode ? 'Role updated successfully' : 'Role created successfully');
     resetFormState();
     setShowModal(false);
-    fetchRoles();
+    fetchRoles(debouncedSearch, currentPage, limit);
   };
 
   const togglePermission = (code: number) => {
@@ -147,7 +105,6 @@ const RoleManagementPage: React.FC = () => {
     });
   };
 
-  // Role Actions
   const handleEditClick = (roleId: string) => {
     const role = roles.find(r => r._id === roleId);
     if (role) {
@@ -178,35 +135,34 @@ const RoleManagementPage: React.FC = () => {
   };
 
   const confirmDelete = async () => {
-  if (roleToDelete.length > 0) {
-    const deletePromises = roleToDelete.map(id => deleteRole(id));
-    const results = await Promise.all(deletePromises);
-    
-    const errors = results.filter(r => r.error);
-    if (errors.length > 0) {
-      setErrorMessage(`Failed to delete ${errors.length} role(s)`);
+    if (roleToDelete.length > 0) {
+      const deletePromises = roleToDelete.map(id => roleApi.deleteRole(id));
+      const results = await Promise.all(deletePromises);
+      
+      const errors = results.filter(r => r.error);
+      if (errors.length > 0) {
+        toast.error(`Failed to delete ${errors.length} role(s)`);
+        setErrorMessage(`Failed to delete ${errors.length} role(s)`);
+      } else {
+        toast.success('Role(s) deleted successfully');
+      }
+      
+      const remainingRolesOnCurrentPage = roles.length - roleToDelete.length;
+      const shouldGoToPreviousPage = (remainingRolesOnCurrentPage === 0 && currentPage > 1);
+      
+      if (shouldGoToPreviousPage) {
+        setCurrentPage(currentPage - 1);
+      } else {
+        fetchRoles(debouncedSearch, currentPage, limit);
+      }
+      
+      setShowDeleteModal(false);
+      setRoleToDelete([]);
+      setRoleNamesToDelete([]);
+      setSelectedRoleIds([]);
     }
-    
-    // Calculate if we need to go to previous page
-    const remainingRolesOnCurrentPage = roles.length - roleToDelete.length;
-    const shouldGoToPreviousPage = (remainingRolesOnCurrentPage === 0 && currentPage > 1);
-    
-    // Update page before fetching
-    if (shouldGoToPreviousPage) {
-      setCurrentPage(currentPage - 1);
-    } else {
-      // Just refresh current page
-      fetchRoles();
-    }
-    
-    setShowDeleteModal(false);
-    setRoleToDelete([]);
-    setRoleNamesToDelete([]);
-    setSelectedRoleIds([]);
-  }
-};
+  };
 
-  // Selection Handlers
   const handleSelectRole = (roleId: string) => {
     setSelectedRoleIds(prev =>
       prev.includes(roleId) ? prev.filter(id => id !== roleId) : [...prev, roleId]
@@ -215,12 +171,7 @@ const RoleManagementPage: React.FC = () => {
 
   const handleSelectAll = () => {
     const allSelected = roles.length > 0 && selectedRoleIds.length === roles.length;
-    
-    if (allSelected) {
-      setSelectedRoleIds([]);
-    } else {
-      setSelectedRoleIds(roles.map(role => role._id));
-    }
+    setSelectedRoleIds(allSelected ? [] : roles.map(role => role._id));
   };
 
   const handleBulkDelete = () => {
@@ -229,7 +180,6 @@ const RoleManagementPage: React.FC = () => {
     }
   };
 
-  // Modal Handlers
   const handleModalClose = () => {
     resetFormState();
     setShowModal(false);
@@ -245,14 +195,14 @@ const RoleManagementPage: React.FC = () => {
     setCurrentPage(1);
   };
 
-  // Pagination Handlers
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
+    if (page >= 1 && page <= pagination.totalPages) {
+      setCurrentPage(page);
+    }
   };
 
   return (
     <div className="p-6 bg-gray-50 min-h-screen">
-      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-800">Role Management</h2>
         <button
@@ -263,7 +213,6 @@ const RoleManagementPage: React.FC = () => {
         </button>
       </div>
 
-      {/* Search Bar */}
       <SearchFilterBar
         searchTerm={searchTerm}
         resultCount={pagination.totalItems}
@@ -271,20 +220,17 @@ const RoleManagementPage: React.FC = () => {
         onClear={handleSearchClear}
       />
 
-      {/* Bulk Delete Button */}
       {selectedRoleIds.length > 0 && (
         <div className="mb-4 flex justify-end">
           <button
             onClick={handleBulkDelete}
             className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 border border-red-300 transition font-medium flex items-center gap-2"
           >
-            <FaTrash size={14} />
             Delete Selected ({selectedRoleIds.length})
           </button>
         </div>
       )}
 
-      {/* Modals */}
       {showModal && (
         <RoleModal
           isEditMode={isEditMode}
@@ -318,7 +264,6 @@ const RoleManagementPage: React.FC = () => {
         />
       )}
 
-      {/* Loading State */}
       {loading ? (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 text-center">
           <p className="text-gray-500 text-lg">Loading...</p>
@@ -335,7 +280,6 @@ const RoleManagementPage: React.FC = () => {
             onInfo={handleInfoClick}
           />
           
-          {/* Pagination */}
           <Pagination
             currentPage={pagination.currentPage}
             totalPages={pagination.totalPages}

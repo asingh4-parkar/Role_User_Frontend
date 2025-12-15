@@ -1,12 +1,12 @@
 import React from 'react';
 import { FaTimes } from 'react-icons/fa';
-import { permissionsMap, formatPermissionName } from '../../utils/permissions';
+import { permissionsMap, formatPermissionName } from '../../../shared/utils/permissions';
 
 interface RoleInfoModalProps {
   role: {
     _id: string;
     name: string;
-    description: string;
+    description?: string;
     permissions: number[];
     createdAt?: string;
     updatedAt?: string;
@@ -16,14 +16,14 @@ interface RoleInfoModalProps {
 
 const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
   const permissionNames = role.permissions
-    .filter(code => code !== permissionsMap.all)
-    .map(code => {
-      const key = Object.keys(permissionsMap).find(k => permissionsMap[k] === code);
+    .filter((code: number) => code !== permissionsMap.all)
+    .map((code: number) => {
+      const key = Object.keys(permissionsMap).find((k: string) => permissionsMap[k] === code);
       return key ? formatPermissionName(key) : '';
     })
-    .filter(Boolean);
+    .filter((name: string) => Boolean(name));
 
-  const formatDate = (dateString?: string) => {
+  const formatDate = (dateString?: string): string => {
     if (!dateString) return 'N/A';
     return new Date(dateString).toLocaleString('en-US', {
       year: 'numeric',
@@ -37,21 +37,17 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-500/30 backdrop-blur-md z-50">
       <div className="bg-white rounded-lg shadow-lg w-full max-w-2xl p-8 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-2xl font-semibold text-gray-800">Role Information</h3>
           <button
             onClick={onClose}
             className="text-gray-500 hover:text-gray-700 text-xl"
-            title="Close"
           >
             <FaTimes />
           </button>
         </div>
 
-        {/* Content */}
         <div className="space-y-6">
-          {/* Role Name */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               Role Name
@@ -61,7 +57,6 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-2">
               Description
@@ -73,7 +68,6 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
             </div>
           </div>
 
-          {/* Permissions */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-3">
               Permissions ({permissionNames.length})
@@ -81,7 +75,7 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
             <div className="bg-gray-50 rounded-lg px-4 py-4 border border-gray-200">
               {permissionNames.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
-                  {permissionNames.map((perm, idx) => (
+                  {permissionNames.map((perm: string, idx: number) => (
                     <span
                       key={idx}
                       className="px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium"
@@ -96,7 +90,6 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
             </div>
           </div>
 
-          {/* Metadata */}
           {(role.createdAt || role.updatedAt) && (
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200">
               {role.createdAt && (
@@ -119,7 +112,6 @@ const RoleInfoModal: React.FC<RoleInfoModalProps> = ({ role, onClose }) => {
           )}
         </div>
 
-        {/* Close Button */}
         <div className="flex justify-end mt-8">
           <button
             onClick={onClose}

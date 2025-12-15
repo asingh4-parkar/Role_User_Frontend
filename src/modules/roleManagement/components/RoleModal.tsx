@@ -1,5 +1,5 @@
 import React from 'react';
-import { permissionsMap, formatPermissionName } from '../../utils/permissions';
+import { permissionsMap, formatPermissionName } from '../../../shared/utils/permissions';
 import { FaTimes } from 'react-icons/fa';
 
 interface RoleModalProps {
@@ -74,7 +74,6 @@ const RoleModal: React.FC<RoleModalProps> = ({
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-gray-500/30 backdrop-blur-md z-50">
       <div className="bg-white rounded-lg shadow-lg w-full max-w-lg p-8 max-h-[90vh] overflow-y-auto">
-        {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <h3 className="text-xl font-semibold text-gray-800">
             {isEditMode ? 'Edit Role' : 'Add New Role'}
@@ -87,7 +86,6 @@ const RoleModal: React.FC<RoleModalProps> = ({
           </button>
         </div>
 
-        {/* Role Name Input */}
         <div className="mb-4">
           <label className="block text-gray-700 font-medium mb-2">
             Role Name <span className="text-red-500">*</span>
@@ -98,17 +96,14 @@ const RoleModal: React.FC<RoleModalProps> = ({
             value={name}
             onChange={(e) => handleNameChange(e.target.value)}
             className={`w-full border ${
-              fieldErrors.name ? 'border-gray-500' : 'border-gray-300'
-            } rounded px-3 py-2 focus:outline-none focus:ring-2 ${
-              fieldErrors.name ? 'focus:ring-blue-500' : 'focus:ring-blue-500'
-            }`}
+              fieldErrors.name ? 'border-red-500' : 'border-gray-300'
+            } rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500`}
           />
           {fieldErrors.name && (
             <p className="text-red-500 text-sm mt-1">{fieldErrors.name}</p>
           )}
         </div>
 
-        {/* Description Input */}
         <div className="mb-6">
           <label className="block text-gray-700 font-medium mb-2">
             Description
@@ -122,7 +117,6 @@ const RoleModal: React.FC<RoleModalProps> = ({
           />
         </div>
 
-        {/* Permissions */}
         <div className="mb-6">
           <label className="block text-gray-700 font-medium mb-3">
             Select Permissions: <span className="text-red-500">*</span>
@@ -145,14 +139,12 @@ const RoleModal: React.FC<RoleModalProps> = ({
           )}
         </div>
 
-        {/* General Error Message */}
         {errorMessage && (
           <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded">
             <p className="text-red-600 text-sm">{errorMessage}</p>
           </div>
         )}
 
-        {/* Buttons */}
         <div className="flex justify-end space-x-4">
           <button
             onClick={onClose}

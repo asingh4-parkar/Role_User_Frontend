@@ -17,7 +17,6 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
   return (
     <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
       <div className="flex flex-col md:flex-row gap-4">
-        {/* Search Input */}
         <div className="flex-1 relative">
           <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
           <input
@@ -29,7 +28,6 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
           />
         </div>
 
-        {/* Clear Button */}
         {searchTerm && (
           <button
             onClick={onClear}
@@ -40,7 +38,6 @@ const SearchFilterBar: React.FC<SearchFilterBarProps> = ({
         )}
       </div>
 
-      {/* Results Count */}
       <p className="text-sm text-gray-600 mt-3">
         Total: {resultCount} role{resultCount !== 1 ? 's' : ''}
       </p>
