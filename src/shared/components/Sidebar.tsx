@@ -6,13 +6,14 @@ function Sidebar({ isOpen }: { isOpen: boolean }) {
   const navItems = [
     { name: 'Role Management', path: '/roles' },
     { name: 'User Management', path: '/users' },
+    { name: 'Task Management', path: '/tasks' },
   ];
 
   return (
     <div className={`fixed inset-y-0 left-0 transform bg-blue-400 flex flex-col h-full transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64'}`}>
       
       <div className="p-4 text-xl font-bold border-b border-gray-700">
-        Admin Panel
+        Access Panel
       </div>
       
       <nav className="flex-1 px-4 mt-6 space-y-2">

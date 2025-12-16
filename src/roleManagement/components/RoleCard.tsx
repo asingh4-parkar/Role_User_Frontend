@@ -1,6 +1,6 @@
 import React from 'react';
 import { FaTrash, FaEdit, FaInfoCircle } from 'react-icons/fa';
-import { permissionsMap, formatPermissionName } from '../../../shared/utils/permissions';
+import { permissionsMap, formatPermissionName } from '../../shared/utils/permissions';
 
 interface RoleCardProps {
   role: { _id: string; name: string; description?: string; permissions: number[] };

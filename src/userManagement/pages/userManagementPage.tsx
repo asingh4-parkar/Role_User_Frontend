@@ -5,9 +5,9 @@ import UserTable from '../components/UserTable';
 import UserDetailsModal from '../components/UserDetailsModal';
 import AddUserModal from '../components/AddUserModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
-import { useDebounce } from '../../../shared/services/useDebounce';
+import { useDebounce } from '../../shared/services/useDebounce';
 import { toast } from 'react-toastify';
-import Pagination from '../../../shared/components/Pagination';
+import Pagination from '../../shared/components/Pagination';
 
 function UserManagementPage() {
   const { users, pagination, loading, fetchUsers, setUsers } = useUserManagement();

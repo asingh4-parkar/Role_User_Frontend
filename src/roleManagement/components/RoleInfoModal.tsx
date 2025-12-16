@@ -1,6 +1,6 @@
 import React from 'react';
 import { FaTimes } from 'react-icons/fa';
-import { permissionsMap, formatPermissionName } from '../../../shared/utils/permissions';
+import { permissionsMap, formatPermissionName } from '../../shared/utils/permissions';
 
 interface RoleInfoModalProps {
   role: {

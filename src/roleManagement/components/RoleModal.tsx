@@ -1,5 +1,5 @@
 import React from 'react';
-import { permissionsMap, formatPermissionName } from '../../../shared/utils/permissions';
+import { permissionsMap, formatPermissionName } from '../../shared/utils/permissions';
 import { FaTimes } from 'react-icons/fa';
 
 interface RoleModalProps {

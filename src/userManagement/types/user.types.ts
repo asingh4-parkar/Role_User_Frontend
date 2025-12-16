@@ -1,4 +1,4 @@
-import type { Role } from '../../../shared/types/commom.types';
+import type { Role } from '../../shared/types/commom.types';
 
 export interface User {
   _id: string;

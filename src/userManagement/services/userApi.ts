@@ -1,5 +1,5 @@
-import api from '../../../shared/services/api';
-import type { ApiResponse } from '../../../shared/types/commom.types';
+import api from '../../shared/services/api';
+import type { ApiResponse } from '../../shared/types/commom.types';
 import type { User, CreateUserInput } from '../types/user.types';
 
 // Fixed: Separate object with proper exports

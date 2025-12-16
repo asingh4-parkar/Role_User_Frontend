@@ -1,5 +1,5 @@
-import api from '../../../shared/services/api';
-import type { ApiResponse, PaginationResponse } from '../../../shared/types/commom.types';
+import api from '../../shared/services/api';
+import type { ApiResponse, PaginationResponse } from '../../shared/types/commom.types';
 import type { Role } from '../types/role.types';
 
 export const roleApi = {

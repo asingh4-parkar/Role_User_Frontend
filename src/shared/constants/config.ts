@@ -4,5 +4,6 @@ export const ITEMS_PER_PAGE = 10;
 export const API_ENDPOINTS = {
   ROLES: '/roles',
   USERS: '/users',
+  TASKS:'/tasks',
   AUTH: '/auth',
 } as const;

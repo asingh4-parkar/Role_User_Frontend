@@ -5,10 +5,10 @@ import RoleModal from '../components/RoleModal';
 import RoleInfoModal from '../components/RoleInfoModal';
 import RoleList from '../components/RoleList';
 import SearchFilterBar from '../components/SearchFilterBar';
-import Pagination from '../../../shared/components/Pagination';
+import Pagination from '../../shared/components/Pagination';
 import DeleteConfirmationModal from '../components/DeleteConfirmationModal';
-import { permissionsMap } from '../../../shared/utils/permissions';
-import { useDebounce } from '../../../shared/services/useDebounce';
+import { permissionsMap } from '../../shared/utils/permissions';
+import { useDebounce } from '../../shared/services/useDebounce';
 import { FaTrash } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 
@@ -209,7 +209,7 @@ const RoleManagementPage: React.FC = () => {
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
           onClick={handleAddRoleClick}
         >
-          + Add Role
+          Add Role
         </button>
       </div>
 
